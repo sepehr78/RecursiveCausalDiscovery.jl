@@ -48,8 +48,12 @@ function link_stability(
         edge_type = Symbol(draw_edge(graph, a, b))
         counts_of_pair[edge_type] = get(counts_of_pair, edge_type, 0) + 1
     end
-    edge_types = sort!(collect(union(Symbol[], keys.(values(counts))...)))
     variables = isempty(graphs) ? Int[] : names(first(graphs))
+    if isempty(counts)
+        return @NamedTuple{a::eltype(variables), b::eltype(variables), link::Float64}[]
+    end
+
+    edge_types = sort!(collect(union(Symbol[], keys.(values(counts))...)))
     rows = map(sort!(collect(counts); by = first)) do ((a, b), counts_of_pair)
         shares = [get(counts_of_pair, edge_type, 0) / num_resamples
                   for edge_type in edge_types]

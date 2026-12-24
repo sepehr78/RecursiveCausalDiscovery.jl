@@ -4,9 +4,12 @@
 A learned or true graph over named variables: a [`Skeleton`](@ref), [`CPDAG`](@ref),
 [`MAG`](@ref) or [`PAG`](@ref).
 
-Vertex `i` is the variable in column `i` of the data, and `names(graph)[i]` is its name. All
-functions of Graphs.jl that work with an `AbstractGraph` can be used. See also
-[`edge_table`](@ref) and [`edge_mark`](@ref).
+Vertex `i` is the variable in column `i` of the data, and `names(graph)[i]` is its name. See
+also [`edge_table`](@ref) and [`edge_mark`](@ref).
+
+The functions of Graphs.jl that only read a graph work, for example `neighbors` or
+`connected_components`. For the others, get an ordinary graph with `SimpleGraph(graph)` or
+`SimpleDiGraph(graph)`.
 """
 abstract type CausalGraph <: AbstractGraph{Int} end
 
@@ -36,6 +39,9 @@ As in CausalInference.jl, an undirected edge between `a` and `b` is stored as tw
 struct CPDAG{L} <: CausalGraph
     graph::SimpleDiGraph{Int}
     names::Vector{L}
+
+    # `CPDAG(dag, names)` is something else: it computes the CPDAG of a DAG
+    CPDAG{L}(graph, names) where {L} = new{L}(graph, names)
 end
 
 """
@@ -108,9 +114,15 @@ Return the mark at the end of `b` of the edge between the variables `a` and `b`:
 
 An undirected edge has a tail at both ends.
 """
-edge_mark(::Skeleton, ::Integer, ::Integer) = :tail
-edge_mark(g::CPDAG, a::Integer, b::Integer) = has_edge(g, b, a) ? :tail : :arrow
-edge_mark(g::Union{MAG, PAG}, a::Integer, b::Integer) = g.marks[a, b]
+function edge_mark(g::CausalGraph, a::Integer, b::Integer)
+    isadjacent(g, a, b) ||
+        throw(ArgumentError("There is no edge between the variables $a and $b."))
+    return mark_at_end(g, a, b)
+end
+
+mark_at_end(::Skeleton, a, b) = :tail
+mark_at_end(g::CPDAG, a, b) = has_edge(g, b, a) ? :tail : :arrow
+mark_at_end(g::Union{MAG, PAG}, a, b) = g.marks[a, b]
 
 """
     edge_table(graph::CausalGraph)

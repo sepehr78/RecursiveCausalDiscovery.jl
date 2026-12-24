@@ -12,6 +12,9 @@ pag = PAG(mag)
     @test edge_table(pag) == [(a = 1, edge = "o->", b = 2), (a = 3, edge = "o->", b = 2)]
     @test (edge_mark(cpdag, 1, 2), edge_mark(cpdag, 2, 1),
         edge_mark(pag, 2, 1), edge_mark(skeleton, 1, 2)) == (:arrow, :tail, :circle, :tail)
+    for graph in (skeleton, cpdag, mag, pag)
+        @test_throws "no edge between the variables 1 and 3" edge_mark(graph, 1, 3)
+    end
 end
 
 @testset "graphs for Graphs.jl" begin
@@ -46,6 +49,7 @@ end
     @test names(learn_cpdag(FisherZ(table))) == [:x, :y]
     @test names(learn_cpdag(FisherZ(Tables.rowtable(table)))) == [:x, :y]
     @test names(learn_cpdag(FisherZ([table.x table.y]))) == [1, 2]
+    @test learn_cpdag(FisherZ(table)) == CPDAG(path_digraph(2), [:x, :y])
     knowledge = BackgroundKnowledge(; required = ["x" => "y"])
     @test Tables.columntable(edge_table(learn_cpdag(FisherZ(table); knowledge))) ==
           (a = [:x], edge = ["-->"], b = [:y])
@@ -67,6 +71,8 @@ end
         learn(part)
     end
     @test isempty(link_stability(learn, randn(rng, 30, 2); num_resamples = 0))
+    no_edges = link_stability(part -> Skeleton(SimpleGraph(2), [:x, :y]), data)
+    @test isempty(no_edges) && Tables.schema(no_edges).names == (:a, :b, :link)
 end
 
 @testset "names of version 0.2" begin

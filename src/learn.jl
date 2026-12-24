@@ -18,10 +18,10 @@ Learn which variables are adjacent in the causal graph, and return a [`Skeleton`
 See also [`learn_cpdag`](@ref) and [`learn_pag`](@ref).
 """
 function learn_skeleton(test::CITest, algorithm::Algorithm = RSLD();
-        knowledge = BackgroundKnowledge(), kwargs...)
+        knowledge = BackgroundKnowledge(), boundaries = nothing)
     constraints = Constraints(knowledge, names(test))
     check_knowledge(algorithm, constraints)
-    findings = find_edges(algorithm, test, constraints; kwargs...)
+    findings = find_edges(algorithm, test, constraints; boundaries)
     return Skeleton(correct_edges!(findings.skeleton, constraints), collect(names(test)))
 end
 
@@ -59,13 +59,13 @@ CPDAG with 4 variables and 3 edges:
 """
 function learn_cpdag(
         test::CITest, algorithm::Algorithm = RSLD(); use_score = true,
-        knowledge = BackgroundKnowledge(), kwargs...)
+        knowledge = BackgroundKnowledge(), boundaries = nothing)
     constraints = Constraints(knowledge, names(test))
-    findings = find_edges(algorithm, test, constraints; kwargs...)
+    findings = find_edges(algorithm, test, constraints; boundaries)
     correct_edges!(findings.skeleton, constraints)
     find_set(x, y) = separating_set(findings, x, y)
     cpdag = orient_skeleton(findings.skeleton, find_set, test, constraints; use_score)
-    return CPDAG(cpdag, collect(names(test)))
+    return CPDAG{eltype(names(test))}(cpdag, collect(names(test)))
 end
 
 function learn_cpdag(::CITest, ::LMARVEL; kwargs...)
@@ -85,10 +85,10 @@ This only works with [`LMARVEL`](@ref). It does the same CI tests as
 `time_order`.
 """
 function learn_pag(test::CITest, algorithm::LMARVEL = LMARVEL();
-        knowledge = BackgroundKnowledge(), kwargs...)
+        knowledge = BackgroundKnowledge(), boundaries = nothing)
     constraints = Constraints(knowledge, names(test))
     check_knowledge(algorithm, constraints)
-    findings = find_edges(algorithm, test, constraints; kwargs...)
+    findings = find_edges(algorithm, test, constraints; boundaries)
     find_set(x, y) = separating_set(findings, x, y)
     return orient_with_latents(
         findings.skeleton, find_set, constraints, collect(names(test)))

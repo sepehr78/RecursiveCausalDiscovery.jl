@@ -12,15 +12,17 @@
 # each direction.
 
 """
-    CPDAG(dag::AbstractGraph)
+    CPDAG(dag::AbstractGraph, names = vertices(dag))
 
 Return the true CPDAG of a causal graph, for example to compare it with a learned one.
 """
-function CPDAG(dag::AbstractGraph)
+function CPDAG(dag::AbstractGraph, names = vertices(dag))
     is_directed(dag) && !is_cyclic(dag) ||
         throw(ArgumentError("The graph must be directed and acyclic."))
-    names = collect(vertices(dag))
-    return CPDAG(dag_to_cpdag(dag, Constraints(BackgroundKnowledge(), names)), names)
+    length(names) == nv(dag) ||
+        throw(ArgumentError("There must be a name for each of the $(nv(dag)) variables."))
+    cpdag = dag_to_cpdag(dag, Constraints(BackgroundKnowledge(), names))
+    return CPDAG{eltype(names)}(cpdag, names)
 end
 
 """
@@ -182,34 +184,28 @@ function find_dag(graph, constraints)
     foreach(v -> constraints.tier_of[v] == 0 && enqueue!(v), vertices(graph))
     tiers = copy(constraints.tiers)
     num_left_in_tier = 0
-    postponed = Int[]
+    # if a neighbor cannot be a cause, a variable has to wait until that is removed
+    must_wait(v) = any(u -> forbids(constraints, u, v), all_neighbors(rest, v))
     for _ in vertices(graph)
         while num_left_in_tier == 0 && !isempty(tiers)
             tier = pop!(tiers)
             foreach(enqueue!, tier)
             num_left_in_tier = length(tier)
         end
-        last = 0
-        while true
-            isempty(changes) &&
-                throw(ArgumentError(
-                    "The background knowledge directs edges in a cycle or back in time."))
-            last = first(popfirst!(changes))
-            # if a neighbor cannot be a cause, this variable has to wait until that is
-            # removed
-            any(u -> forbids(constraints, u, last), all_neighbors(rest, last)) || break
-            push!(postponed, last)
+        waiting = Int[]
+        while must_wait(first(first(changes)))
+            push!(waiting, first(popfirst!(changes)))
         end
-        num_left_in_tier -= constraints.tier_of[last] != 0
-        neighbors_of_last = collect(all_neighbors(rest, last))
-        for u in neighbors_of_last
-            add_edge!(dag, u, last)
-            rem_edge!(rest, u, last)
-            rem_edge!(rest, last, u)
+        v = first(popfirst!(changes))
+        num_left_in_tier -= constraints.tier_of[v] != 0
+        neighbors_of_v = collect(all_neighbors(rest, v))
+        for u in neighbors_of_v
+            add_edge!(dag, u, v)
+            rem_edge!(rest, u, v)
+            rem_edge!(rest, v, u)
         end
-        foreach(u -> haskey(changes, u) && enqueue!(u), neighbors_of_last)
-        foreach(enqueue!, postponed)
-        empty!(postponed)
+        foreach(u -> haskey(changes, u) && enqueue!(u), neighbors_of_v)
+        foreach(enqueue!, waiting)
     end
     return dag
 end
