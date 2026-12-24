@@ -9,11 +9,11 @@ A Julia implementation of [Recursive Causal Discovery](https://arxiv.org/abs/240
 I rewrote the package for version 0.3. It now has all the algorithms of the paper, and most of what our Python package [rcd](https://github.com/ban-epfl/rcd) can do. If you used version 0.2, see the [changelog](CHANGELOG.md) for what changed. Your old code should still work.
 
 ### Comparison of RCD with the PC algorithm implemented in [CausalInference.jl](https://github.com/mschauer/CausalInference.jl)
-The following plots show the F1 score of the learned edges (computed using true causal graph), and number of conditional independence (CI) tests done. Each point is the mean of 20 random graphs with 4 neighbors per variable on average, and 1000 samples of Gaussian data for each graph. Both algorithms use Fisher's Z-test with a significance level of 0.01.
+The following plots show the F1 score of the learned edges (computed using true causal graph), and number of conditional independence (CI) tests done. Each point is the mean of 20 random graphs with 4 neighbors per variable on average, with 1000 samples of Gaussian data, and the bands are two standard errors. Both algorithms use Fisher's Z-test with a significance level of 0.01.
 
 <img src="rcd_vs_pc.png" alt="F1 score and #CI tests of RSL versus PC" width="500"/>
 
-To count all CI tests, RSL finds the Markov boundaries as in the paper here, with one test for each pair of variables. By default, `FisherZ` finds them in a more accurate way, and the F1 score is then 0.95 to 0.96 for 50 to 200 variables.
+To count all CI tests, RSL finds the Markov boundaries as in the paper here, with one test for each pair of variables (at level 2/n² for n variables). By default, `FisherZ` finds them in a more accurate way, and the F1 score is then 0.95 to 0.96 for 50 to 200 variables.
 
 ### Implemented algorithms
  - [x] Recursive Structure Learning (RSL): `RSLD` and `RSLW`
