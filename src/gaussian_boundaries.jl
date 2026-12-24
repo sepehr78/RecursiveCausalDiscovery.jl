@@ -211,10 +211,11 @@ function drop_weak!(chosen, conditional::Conditional, target, critical)
     inverse = conditional.correlations[variables, variables]
     invert!(inverse, conditional.min_variance) || return chosen
     left = collect(2:length(variables))
-    strength(i) = inverse[1, i]^2 / (inverse[1, 1] * inverse[i, i])
+    strength(inverse, i) = inverse[1, i]^2 / (inverse[1, 1] * inverse[i, i])
     while !isempty(left)
-        weakest = argmin(k -> strength(left[k]), eachindex(left))
-        strength(left[weakest]) > critical[length(left)]^2 && break
+        strengths = strength.(Ref(inverse), left)
+        weakest = argmin(strengths)
+        strengths[weakest] > critical[length(left)]^2 && break
         inverse = leave_out(inverse, left[weakest])
         deleteat!(left, weakest)
     end

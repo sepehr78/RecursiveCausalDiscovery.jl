@@ -92,14 +92,14 @@ function parent_gains(test::ContingencyTest, x, parents, candidates)
     (; num_values) = data
     # these numbers can be too large for integers
     num_strata = prod(Float64, num_values[parents]; init = 1.0)
-    strata = nothing
+    function has_enough_samples(y)
+        num_cells = num_strata * num_values[x] * num_values[y]
+        return MIN_SAMPLES_PER_CELL * num_cells <= length(data.weights)
+    end
+    strata = any(has_enough_samples, candidates) ? Strata(data, parents) : nothing
     return map(candidates) do y
         num_parameters = num_strata * (num_values[x] - 1) * (num_values[y] - 1)
-        num_cells = num_strata * num_values[x] * num_values[y]
-        if MIN_SAMPLES_PER_CELL * num_cells > length(data.weights)
-            return Gain(NaN, num_parameters)
-        end
-        strata = @something(strata, Strata(data, parents))
+        has_enough_samples(y) || return Gain(NaN, num_parameters)
         return Gain(score(LikelihoodRatio(), data, x, y, strata).statistic, num_parameters)
     end
 end

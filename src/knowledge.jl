@@ -119,12 +119,8 @@ are in tiers, these already prevent all paths back in time, so we leave out the 
 tiers to save time.
 """
 function known_order(c::Constraints, graph)
-    if has_complete_time_order(c)
-        order = SimpleDiGraph(nv(c.order))
-        foreach(edge -> add_edge!(order, edge...), c.required)
-    else
-        order = copy(c.order)
-    end
+    order = has_complete_time_order(c) ? SimpleDiGraph(nv(c.order)) : copy(c.order)
+    foreach(edge -> add_edge!(order, edge...), c.required)
     for edge in edges(graph), (a, b) in ((src(edge), dst(edge)), (dst(edge), src(edge)))
 
         forbids(c, b, a) && add_edge!(order, a, b)

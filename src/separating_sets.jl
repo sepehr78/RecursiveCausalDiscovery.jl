@@ -131,9 +131,10 @@ function expand!(nodes, search::SeparatingSetSearch, node, size_to_beat)
         largest_size = min(num_chosen + num_open, size_to_beat - 1)
         num_chosen < largest_size || return nothing
 
+        covariance = node.covariance
         critical = search.critical[num_chosen + 2]
         next = findfirst(1:num_open) do i
-            isweak(eliminate(most, node.covariance, i), critical)
+            isweak(eliminate(most, covariance, i), critical)
         end
         next === nothing || return [node.chosen; node.open[next]]
         num_chosen + 1 < largest_size || return nothing
@@ -180,9 +181,10 @@ separate the two variables.
 """
 function find_greedily(search::SeparatingSetSearch, node)
     while !isempty(node.open)
-        most = PairCovariance(node.covariance)
+        covariance = node.covariance
+        most = PairCovariance(covariance)
         best = argmin(eachindex(node.open)) do i
-            c = eliminate(most, node.covariance, i)
+            c = eliminate(most, covariance, i)
             c.xy * c.xy / (c.xx * c.yy)
         end
         node = decide(node, best, true)

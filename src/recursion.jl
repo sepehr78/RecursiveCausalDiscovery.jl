@@ -54,6 +54,9 @@ function separating_set(findings::Findings, x, y)
     return get(findings.separating_sets[x], y, findings.boundaries[x])
 end
 
+"Variables ordered by the size of their Markov boundary, and then by their number."
+const BoundaryQueue = PriorityQueue{Int, Tuple{Int, Int}, Base.Order.ForwardOrdering}
+
 """
 The state of a [`RecursiveAlgorithm`](@ref) while it runs. All vectors of variables are
 sorted.
@@ -75,12 +78,12 @@ struct Recursion{T <: CITest, U, M}
     knows_neighbors::BitVector
     isremaining::BitVector
     "The variables that can be removed now, those with a small Markov boundary first."
-    by_size::PriorityQueue{Int, Tuple{Int, Int}}
+    by_size::BoundaryQueue
     """
     Those of them whose removability is not known. A variable that is not removable only
     comes back when its Markov boundary changes (SkipCheck_vec in the paper).
     """
-    to_check::PriorityQueue{Int, Tuple{Int, Int}}
+    to_check::BoundaryQueue
     """
     How to update the Markov boundaries after a removal: [`TestAgain`](@ref) or
     [`SearchAgain`](@ref).
@@ -92,7 +95,7 @@ end
 
 function Recursion(algorithm::RecursiveAlgorithm, test::CITest, boundaries, updater)
     n = num_variables(test)
-    empty_queue() = PriorityQueue{Int, Tuple{Int, Int}}()
+    empty_queue() = BoundaryQueue(Base.Order.Forward)
     return Recursion(
         test, SimpleGraph(n), boundaries,
         [Dict{Int, Vector{Int}}() for _ in 1:n], falses(n), trues(n),
