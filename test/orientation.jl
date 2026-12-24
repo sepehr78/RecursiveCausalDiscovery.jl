@@ -10,6 +10,7 @@
     end
     @test_throws "acyclic" CPDAG(cycle_digraph(3))
     @test_throws "directed" CPDAG(cycle_graph(3))
+    @test names(CPDAG(path_digraph(2), (:a, :b))) == [:a, :b]
     @test_throws "name for each of the 3 variables" CPDAG(path_digraph(3), [:a, :b])
 end
 
