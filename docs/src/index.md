@@ -16,12 +16,6 @@ You need Julia 1.10 or newer.
 julia> ]add RecursiveCausalDiscovery
 ```
 
-Version 0.3 is not registered yet, so this still installs version 0.2. To get the new version already, use
-
-```julia
-julia> ]add https://github.com/sepehr78/RecursiveCausalDiscovery.jl
-```
-
 ## First example
 
 The data are a matrix or any table, for example a `DataFrame`, with one column per variable and one row per sample. Here

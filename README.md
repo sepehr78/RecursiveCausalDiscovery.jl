@@ -31,10 +31,6 @@ Requires at least Julia 1.10
 ```julia
 julia> ]add RecursiveCausalDiscovery
 ```
-Version 0.3 is not registered yet, so this still installs version 0.2. To get the new version already, use
-```julia
-julia> ]add https://github.com/sepehr78/RecursiveCausalDiscovery.jl
-```
 
 # How to use
 You need two things: a CI test with your data, and an algorithm.
