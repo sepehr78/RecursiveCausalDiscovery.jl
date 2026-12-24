@@ -180,10 +180,9 @@ function find_mark(pag, a, b, separating_set)
     common = common_neighbors(pag, a, b)
 
     # R2: with a tail at b, one of these arrowheads would point at a cause
-    if any(
-        c -> isarrow(pag, a, c) && isarrow(pag, c, b) &&
-             (iscause(pag, a, c) || iscause(pag, c, b)), common)
-        return :arrow
+    for c in common
+        isarrow(pag, a, c) && isarrow(pag, c, b) || continue
+        (iscause(pag, a, c) || iscause(pag, c, b)) && return :arrow
     end
 
     # R3: with a tail at b, R2 would make a an unshielded collider that R0 did not find
@@ -293,9 +292,10 @@ function find_mag(pag::PAG, constraints)
     end
     dag = find_dag(not_bidirected, constraints)
 
-    marks = Marks(
-        (a, b) => mark === :arrow || has_edge(dag, a, b) ? :arrow : :tail
-    for ((a, b), mark) in pag.marks)
+    marks = copy(pag.marks)
+    for (a, b) in keys(marks)
+        isarrow(pag, a, b) || (marks[a, b] = has_edge(dag, a, b) ? :arrow : :tail)
+    end
     mag = MAG(pag.graph, marks, names(pag))
     ancestors = find_ancestors(mag)
     position = invperm(topological_sort(add_order(dag, constraints)))

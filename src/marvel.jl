@@ -80,9 +80,9 @@ function find_common_children!(r::Recursion, x, neighbors_of_x, coparents)
     common_children = Dict{Int, Vector{Int}}()
     for y in coparents
         separating_set = find_small_separating_set(r, x, y)
-        common_children[y] = [z
-                              for z in neighbors_of_x
-                              if !(z in separating_set) && are_neighbors(y, z)]
+        common_children[y] = filter(neighbors_of_x) do z
+            !(z in separating_set) && are_neighbors(y, z)
+        end
     end
     return common_children
 end

@@ -148,9 +148,8 @@ end
 function update_explained!(conditional::Conditional)
     (; covariance, variance, explained, min_variance) = conditional
     @inbounds @simd for i in eachindex(covariance, variance, explained)
-        explained[i] = ifelse(
-            variance[i] > min_variance, covariance[i] * covariance[i] /
-                                        variance[i], 0.0)
+        share = covariance[i] * covariance[i] / variance[i]
+        explained[i] = ifelse(variance[i] > min_variance, share, 0.0)
     end
     return conditional
 end

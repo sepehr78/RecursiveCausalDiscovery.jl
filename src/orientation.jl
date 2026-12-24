@@ -147,16 +147,16 @@ function must_be_directed(graph, a, b, uses_knowledge)
         return true
     # rule 3: with b → a, both c → a and d → a are needed to avoid a cycle, which is a new
     # v-structure
-    into_b = [c
-              for c in inneighbors(graph, b)
-              if isparent(graph, c, b) && has_edge(graph, a, c)]
+    into_b = filter(inneighbors(graph, b)) do c
+        isparent(graph, c, b) && has_edge(graph, a, c)
+    end
     any(((c, d),) -> !isadjacent(graph, c, d), combinations(into_b, 2)) && return true
     # rule 4: with b → a and c → d → b, c → a is needed to avoid a cycle, which is a new
     # v-structure
     return uses_knowledge && any(into_b) do d
-        any(
-            c -> isparent(graph, c, d) && has_edge(graph, a, c) && !isadjacent(graph, c, b),
-            inneighbors(graph, d))
+        any(inneighbors(graph, d)) do c
+            isparent(graph, c, d) && has_edge(graph, a, c) && !isadjacent(graph, c, b)
+        end
     end
 end
 

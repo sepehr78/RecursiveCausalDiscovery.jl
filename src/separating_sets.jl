@@ -32,9 +32,10 @@ two rows belong to `x` and `y`.
 """
 Base.@propagate_inbounds function eliminate(c::PairCovariance, A::Matrix, i)
     x, y, variance = A[i + 2, 1], A[i + 2, 2], A[i + 2, i + 2]
-    return PairCovariance(c.xx - x * x / variance, c.xy - x * y / variance, c.yy -
-                                                                            y * y /
-                                                                            variance)
+    xx = c.xx - x * x / variance
+    xy = c.xy - x * y / variance
+    yy = c.yy - y * y / variance
+    return PairCovariance(xx, xy, yy)
 end
 
 struct SearchNode
@@ -56,12 +57,10 @@ function decide(node::SearchNode, i, ischosen)
     candidate = open[i]
     open[i] = open[end]
     pop!(open)
-    return SearchNode(
-        ischosen ? [node.chosen; candidate] : node.chosen, open,
-        replace_by_last(node.covariance, i + 2, ischosen), replace_by_last(
-            node.precision, i +
-                            2, !ischosen)
-    )
+    chosen = ischosen ? [node.chosen; candidate] : node.chosen
+    covariance = replace_by_last(node.covariance, i + 2, ischosen)
+    precision = replace_by_last(node.precision, i + 2, !ischosen)
+    return SearchNode(chosen, open, covariance, precision)
 end
 
 """
@@ -225,8 +224,8 @@ Return the smallest separating set that comes first in the order of `combination
 function find_smallest(search::SeparatingSetSearch, root)
     num_candidates = length(root.open)
     found = find_greedily(search, root)
-    size = smallest_size(search, root, found === nothing ? num_candidates + 1 :
-                                       length(found))
+    upper_bound = found === nothing ? num_candidates + 1 : length(found)
+    size = smallest_size(search, root, upper_bound)
     size > num_candidates && return nothing
 
     node = root
