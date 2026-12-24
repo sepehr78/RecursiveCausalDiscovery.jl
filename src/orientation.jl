@@ -22,7 +22,7 @@ function CPDAG(dag::AbstractGraph, names = vertices(dag))
     length(names) == nv(dag) ||
         throw(ArgumentError("There must be a name for each of the $(nv(dag)) variables."))
     cpdag = dag_to_cpdag(dag, Constraints(BackgroundKnowledge(), names))
-    return CPDAG{eltype(names)}(cpdag, names)
+    return CPDAG{eltype(names)}(cpdag, collect(names))
 end
 
 """

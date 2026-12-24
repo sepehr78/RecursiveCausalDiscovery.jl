@@ -69,7 +69,8 @@ Return the F1 score of the edges of a learned graph, from 0 to 1. It is the harm
 the share of learned edges that are correct, and the share of true edges that were found.
 
 In directed graphs, an edge with a wrong direction is a mistake. Compare skeletons if
-directions do not matter, for example `f1_score(SimpleGraph(dag), learn_skeleton(test))`.
+directions do not matter, for example `f1_score(SimpleGraph(dag), learn_skeleton(test))`. In
+a [`MAG`](@ref) or [`PAG`](@ref), only the edges count, and not the marks at their ends.
 """
 function f1_score(true_graph::AbstractGraph, learned_graph::AbstractGraph)
     num_correct = length(intersect(edges(true_graph), edges(learned_graph)))

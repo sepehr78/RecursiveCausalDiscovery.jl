@@ -12,8 +12,9 @@ parts of the graph.
 - `time_order`: groups of variables, the earliest one first. They are also known as tiers. A
   variable cannot be a cause, direct or indirect, of a variable in an earlier group.
   Variables of the same group can cause each other. There is no restriction for variables
-  that are in no group. If all variables are in a group, all algorithms except
-  [`ROLHC`](@ref) also use the order to find the edges.
+  that are in no group, and some directions that follow from the order may then stay open.
+  If all variables are in a group, all algorithms except [`ROLHC`](@ref) also use the order
+  to find the edges.
 - `required`: pairs `a => b` for which the edge `a → b` exists.
 - `forbidden`: pairs `a => b` for which the edge `a → b` does not exist. The edge `b → a`
   can still exist, unless you forbid it, too.

@@ -36,21 +36,18 @@ into the other (Chickering, 1995). An edge a → b is covered if b has the same 
 plus a itself.
 """
 function cpdag_by_enumeration(dag; agrees = Returns(true))
-    equivalent = Set([dag])
-    to_visit = [dag]
-    while !isempty(to_visit)
-        current = pop!(to_visit)
+    equivalent = [dag]
+    for current in equivalent  # which grows while we go through it
         for edge in edges(current)
             a, b = src(edge), dst(edge)
             issetequal(inneighbors(current, b), [inneighbors(current, a); a]) || continue
             other = copy(current)
             rem_edge!(other, a, b)
             add_edge!(other, b, a)
-            other in equivalent || push!(to_visit, other)
-            push!(equivalent, other)
+            other in equivalent || push!(equivalent, other)
         end
     end
-    return reduce(union, filter(agrees, collect(equivalent)))
+    return reduce(union, filter(agrees, equivalent))
 end
 
 """

@@ -197,7 +197,10 @@ struct CustomTest{F, D <: AbstractMatrix, L} <: CITest
     names::Vector{L}
 end
 
-CustomTest(f, data) = CustomTest(f, matrix_and_names(data)...)
+function CustomTest(f, data)
+    _, names = columns_and_names(data)
+    return CustomTest(f, data isa AbstractMatrix ? data : Tables.matrix(data), names)
+end
 
 Base.names(test::CustomTest) = test.names
 
@@ -206,19 +209,19 @@ function isindependent(test::CustomTest, x::Integer, y::Integer, given)
 end
 
 """
-    matrix_and_names(data)
+    columns_and_names(data)
 
-Return a matrix or table as a matrix with one column per variable, and the names of the
-columns.
+Return a vector with the columns of a matrix or table, and their names.
 """
-function matrix_and_names(data::AbstractMatrix)
+function columns_and_names(data::AbstractMatrix)
     Base.require_one_based_indexing(data)
-    return data, collect(axes(data, 2))
+    return collect(eachcol(data)), collect(axes(data, 2))
 end
 
-function matrix_and_names(data)
+function columns_and_names(data)
     Tables.istable(data) ||
         throw(ArgumentError("The data must be a matrix or a table, got a $(typeof(data))."))
-    columns = Tables.columns(data)
-    return Tables.matrix(columns), collect(Symbol, Tables.columnnames(columns))
+    table = Tables.columns(data)
+    names = collect(Symbol, Tables.columnnames(table))
+    return [Tables.getcolumn(table, name) for name in names], names
 end
