@@ -7,9 +7,10 @@ A learned or true graph over named variables: a [`Skeleton`](@ref), [`CPDAG`](@r
 Vertex `i` is the variable in column `i` of the data, and `names(graph)[i]` is its name. See
 also [`edge_table`](@ref) and [`edge_mark`](@ref).
 
-The functions of Graphs.jl that only read a graph work, for example `neighbors` or
+The functions of Graphs.jl that only read a graph work, for example `all_neighbors` or
 `connected_components`. For the others, get an ordinary graph with `SimpleGraph(graph)` or
-`SimpleDiGraph(graph)`.
+`SimpleDiGraph(graph)`. A [`CPDAG`](@ref) is directed, so `neighbors` leaves out the direct
+causes of a variable, and `all_neighbors` has them, too.
 """
 abstract type CausalGraph <: AbstractGraph{Int} end
 
