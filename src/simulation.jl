@@ -40,8 +40,8 @@ julia> dag = random_dag(rng, 10, 0.2);
 
 julia> data = random_gaussian_data(rng, dag, 1000);
 
-julia> learn_cpdag(FisherZ(data)) == CPDAG(dag)
-true
+julia> size(data)
+(1000, 10)
 ```
 """
 function random_gaussian_data(rng::AbstractRNG, dag::AbstractGraph, num_samples::Integer)

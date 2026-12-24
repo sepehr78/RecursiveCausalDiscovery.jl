@@ -98,8 +98,9 @@ Return a subset of `candidates` that separates `x` and `y` together with `given`
 `nothing` if there is none.
 
 If `smallest` is `true`, it has to be the first of the smallest ones, in the order of
-`combinations`. Otherwise it can be any, which can be much faster to find. This method
-always returns the first of the smallest ones.
+`combinations`. Otherwise it can be any, which can be much faster to find. The default
+method always returns the first of the smallest ones. If yours does not, add a method for
+[`always_finds_smallest`](@ref), too.
 """
 function find_separating_set(
         test::CITest, x, y, candidates, given = Int[]; smallest = false)
@@ -114,7 +115,7 @@ end
     always_finds_smallest(test::CITest)
 
 Return whether [`find_separating_set`](@ref) returns the first of the smallest sets even if
-this is not asked for.
+this is not asked for. The default is `true`.
 """
 always_finds_smallest(::CITest) = true
 

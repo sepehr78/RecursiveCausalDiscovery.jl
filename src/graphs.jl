@@ -28,6 +28,8 @@ A completed partially directed acyclic graph. It represents all causal graphs th
 same conditional independencies: an edge is directed if it has the same direction in all of
 them, and undirected otherwise.
 
+With [`BackgroundKnowledge`](@ref), it only represents the graphs that agree with it.
+
 As in CausalInference.jl, an undirected edge between `a` and `b` is stored as two edges, `a
 → b` and `b → a`. `SimpleDiGraph(cpdag)` is the same graph without the names.
 """
