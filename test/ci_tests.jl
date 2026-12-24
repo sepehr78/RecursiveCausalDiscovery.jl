@@ -179,10 +179,21 @@ end
     test = @test_logs (:warn, r"same value in all rows: 2") ChiSquare(data .> 0)
     @test edge_table(learn_cpdag(test)) == [(a = 1, edge = "---", b = 3)]
     # these numbers are only different as integers, or not at all
-    data = [2^60 .+ (1:5) [0.0, -0.0, 0.0, 0.0, 0.0] 1:5]
-    test = @test_logs (:warn, r"same value in all rows: 1, 2") FisherZ(data)
-    @test ne(learn_skeleton(test)) == 0
-    @test test.correlations == I
+    for large in (2^60, big(2)^60)
+        data = [large .+ (1:5) [0.0, -0.0, 0.0, 0.0, 0.0] 1:5]
+        test = @test_logs (:warn, r"same value in all rows: 1, 2") FisherZ(data)
+        @test ne(learn_skeleton(test)) == 0
+        @test test.correlations == I
+    end
+end
+
+@testset "columns with different types of numbers" begin
+    # as Float32, all values of `a` would be the same
+    a, b = repeat([2^24, 2^24 + 1], 5), repeat(Float32[0, 1], 5)
+    gap = [missing; b[2:end]]
+    for test in (ChiSquare((; a, b)), FisherZ((; a, b)), FisherZ((; a, gap)))
+        @test !isindependent(test, 1, 2, Int[])
+    end
 end
 
 @testset "zero and negative zero are the same category" begin

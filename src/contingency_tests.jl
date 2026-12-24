@@ -31,8 +31,8 @@ end
 
 function ContingencyTest{S}(data; significance_level = 0.01) where {S}
     check_level(significance_level)
-    matrix, names = matrix_and_names(data)
-    categorical_data = CategoricalData(matrix, names)
+    columns, names = columns_and_names(data)
+    categorical_data = CategoricalData(columns, names)
     warn_about_constant_columns(names[categorical_data.num_values .== 1])
     tests = TableTest(S(), categorical_data, Float64(significance_level))
     search = CategoricalBoundarySearch(categorical_data)

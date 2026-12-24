@@ -8,22 +8,23 @@ struct CategoricalData
     weights::Vector{Int}
 end
 
-function CategoricalData(matrix::AbstractMatrix, names)
-    codes = Vector{UInt8}[]
-    num_values = Int[]
-    for (name, column) in zip(names, eachcol(matrix))
-        any(value -> ismissing(value) || isequal(value, NaN), column) &&
-            throw(ArgumentError("Column $(repr(name)) has missing values, \
-                which only FisherZ can handle. Remove these rows."))
-        numbers = Dict{eltype(column), Int}()
-        column_codes = [get!(numbers, category(value), length(numbers)) for value in column]
-        length(numbers) <= 256 || throw(ArgumentError(
-            "Column $(repr(name)) has $(length(numbers)) different values. \
-            Categorical data can have at most 256."))
-        push!(codes, column_codes)
-        push!(num_values, length(numbers))
-    end
-    return CategoricalData(codes, num_values, ones(Int, size(matrix, 1)))
+function CategoricalData(columns, names)
+    codes = map(number_categories, columns, names)
+    num_values = [Int(maximum(numbers; init = 0x00)) + 1 for numbers in codes]
+    return CategoricalData(codes, num_values, ones(Int, length(first(codes))))
+end
+
+"Number the different values of a column from 0 on."
+function number_categories(column, name)
+    any(value -> ismissing(value) || isequal(value, NaN), column) &&
+        throw(ArgumentError("Column $(repr(name)) has missing values, \
+            which only FisherZ can handle. Remove these rows."))
+    numbers = Dict{eltype(column), Int}()
+    codes = [get!(numbers, category(value), length(numbers)) for value in column]
+    length(numbers) <= 256 || throw(ArgumentError(
+        "Column $(repr(name)) has $(length(numbers)) different values. \
+        Categorical data can have at most 256."))
+    return convert(Vector{UInt8}, codes)
 end
 
 category(value) = value

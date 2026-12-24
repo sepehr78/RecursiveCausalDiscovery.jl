@@ -44,24 +44,22 @@ end
 
 function FisherZ(data; significance_level = 0.01)
     check_level(significance_level)
-    matrix, names = matrix_and_names(data)
-    check_numbers(matrix, names)
-    # adding 0.0 turns -0.0 into 0.0
-    isconstant = [allequal(value + 0.0 for value in skipmissing(column))
-                  for column in eachcol(matrix)]
+    columns, names = columns_and_names(data)
+    columns = map(convert_numbers, columns, names)
+    isconstant = allequal.(skipmissing.(columns))
     warn_about_constant_columns(names[isconstant])
 
     # a constant column has a correlation of 0 with all others
     n = length(names)
     correlations = Matrix{Float64}(I, n, n)
     varying = findall(!, isconstant)
-    columns = matrix[:, varying]
+    matrix = reduce(hcat, columns)[:, varying]
     num_samples = size(matrix, 1)
-    if any(ismissing, columns)
-        num_samples = min(num_samples, count_common_rows(columns, names[varying]))
-        correlations[varying, varying] = estimate_correlations(columns)
+    if any(ismissing, matrix)
+        num_samples = min(num_samples, count_common_rows(matrix, names[varying]))
+        correlations[varying, varying] = estimate_correlations(matrix)
     else
-        correlations[varying, varying] = cor(convert(Matrix{Float64}, columns))
+        correlations[varying, varying] = cor(convert(Matrix{Float64}, matrix))
     end
 
     critical = fisher_critical.(num_samples, 0:(n - 1), Float64(significance_level))
@@ -75,15 +73,15 @@ function check_level(significance_level)
         "The significance level must be between 0 and 1, got $significance_level."))
 end
 
-function check_numbers(matrix, names)
-    for (name, column) in zip(names, eachcol(matrix))
-        all(value -> value isa Union{Missing, Real}, column) || throw(ArgumentError(
-            "Column $(repr(name)) does not consist of numbers, which FisherZ needs."))
-        all(isfinite, skipmissing(column)) || throw(ArgumentError(
-            "Column $(repr(name)) has NaN or infinite values. \
-            Use `missing` for a missing value."))
-    end
-    return nothing
+"Return a column as `Float64`s, without changing missing values."
+function convert_numbers(column, name)
+    all(value -> value isa Union{Missing, Real}, column) || throw(ArgumentError(
+        "Column $(repr(name)) does not consist of numbers, which FisherZ needs."))
+    all(isfinite, skipmissing(column)) || throw(ArgumentError(
+        "Column $(repr(name)) has NaN or infinite values. \
+        Use `missing` for a missing value."))
+    # adding 0.0 turns -0.0 into 0.0
+    return [ismissing(value) ? missing : Float64(value) + 0.0 for value in column]
 end
 
 function warn_about_constant_columns(names)
