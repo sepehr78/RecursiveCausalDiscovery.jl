@@ -32,17 +32,20 @@ I rewrote the package from scratch. It has all algorithms of the paper now, and 
 
 ### Deprecated
 
-The functions of version 0.2 still work. Start Julia with `--depwarn=yes` to see where you use them.
+The functions of version 0.2 still work, except `opt_fisher_z`. Start Julia with `--depwarn=yes` to see where you use them.
 
 | Before | Now |
 | --- | --- |
 | `rsld(data, (x, y, z, data) -> fisher_z(x, y, z, data, 0.01))` | `learn_cpdag(FisherZ(data))`, which is much faster |
 | `rsld(data, ci_test)` | `learn_cpdag(CustomTest(ci_test, data))` |
 | `rsld(data, ci_test, false)` | `learn_skeleton(CustomTest(ci_test, data))` |
-| `rsld(data, ci_test; mkbd_ci_test)` | `learn_cpdag(test; boundaries = markov_boundaries(CustomTest(mkbd_ci_test, data)))` |
+| `rsld(data, ci_test; mkbd_ci_test)` | `learn_cpdag(CustomTest(ci_test, data); boundaries = markov_boundaries(CustomTest(mkbd_ci_test, data)))` |
 | `fisher_z(x, y, z, data)` | `isindependent(FisherZ(data), x, y, z)` |
 | `gen_er_dag_adj_mat(n, p)` | `random_dag(n, p)`, which returns a graph |
-| `gen_gaussian_data(adj_mat, num_samples)` | `random_gaussian_data(dag, num_samples)` |
+| `gen_gaussian_data(adj_mat, num_samples)` | `random_gaussian_data(SimpleDiGraph(adj_mat), num_samples)` |
+
+`rsld` returns a `SimpleDiGraph`, and `learn_cpdag` a `CPDAG`, which also has the names of the variables.
+`SimpleDiGraph(cpdag)` is the graph that `rsld` returned.
 
 ### Removed
 

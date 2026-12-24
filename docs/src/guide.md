@@ -3,7 +3,8 @@
 ## Prepare the data
 
 For [`FisherZ`](@ref), all columns have to be numbers. They count as amounts, so do not use it if your numbers are codes
-for categories. The values can also be `missing`. If they are `NaN`, replace them first:
+for categories. The values can also be `missing`. If they are `NaN`, replace them first. This works for a matrix and for
+a `DataFrame`:
 
 ```@example guide
 using RecursiveCausalDiscovery, Random
@@ -11,12 +12,13 @@ using RecursiveCausalDiscovery, Random
 x = randn(Xoshiro(0), 500, 3)
 x[1, 1] = NaN
 
-x = replace(x, NaN => missing)
+x = ifelse.(isequal.(x, NaN), missing, x)
 learn_skeleton(FisherZ(x))
 ```
 
 For [`ChiSquare`](@ref) and [`GTest`](@ref), the values can be anything with at most 256 different values per column.
-More categories need more samples. Values cannot be missing here, but you can make `"unknown"` a category of its own.
+More categories need more samples. Values cannot be missing here, but you can make `"unknown"` a category of its own with
+`coalesce.(data, "unknown")`.
 
 ## Latent variables
 
@@ -108,6 +110,8 @@ If your test can do some work ahead of time, or can answer some of the questions
 [`CITest`](@ref). You need two methods:
 
 ```@example guide
+using Tables
+
 struct RankTest{L} <: CITest
     fisher_z::FisherZ{L}
 end
@@ -122,7 +126,7 @@ function RecursiveCausalDiscovery.isindependent(test::RankTest, x::Integer, y::I
     return isindependent(test.fisher_z, x, y, given)
 end
 
-learn_cpdag(RankTest(hcat(data...)))
+learn_cpdag(RankTest(Tables.matrix(data)))
 ```
 
 ## Compare with a known graph

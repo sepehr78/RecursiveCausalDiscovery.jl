@@ -16,6 +16,12 @@ You need Julia 1.10 or newer.
 julia> ]add RecursiveCausalDiscovery
 ```
 
+Version 0.3 is not registered yet, so this still installs version 0.2. To get the new version already, use
+
+```julia
+julia> ]add https://github.com/sepehr78/RecursiveCausalDiscovery.jl
+```
+
 ## First example
 
 The data are a matrix or any table, for example a `DataFrame`, with one column per variable and one row per sample. Here
@@ -57,7 +63,7 @@ suit them.
 | Categories | [`ChiSquare`](@ref) or [`GTest`](@ref) |
 | Curved relations, or numbers and categories together | your own test as a [`CustomTest`](@ref). Our [Python package](https://github.com/ban-epfl/rcd) has one for this. |
 
-All of them have a `significance_level`, which is 0.01 by default. With a smaller level, you get fewer false edges, but
+The tests of this package have a `significance_level`, which is 0.01 by default. With a smaller level, you get fewer false edges, but
 miss more of the true ones.
 
 ## Which algorithm?

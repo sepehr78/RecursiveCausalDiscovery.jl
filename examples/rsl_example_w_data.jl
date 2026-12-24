@@ -6,7 +6,7 @@ using Graphs
 using Tables
 
 # load data (columns are variables and rows are samples)
-data = CSV.read(joinpath(@__DIR__, "data.csv"), Tables.matrix)
+data = CSV.File(joinpath(@__DIR__, "data.csv"))
 
 # learn the causal graph using RSL-D and a Gaussian conditional independence test
 cpdag = learn_cpdag(FisherZ(data; significance_level = 0.01), RSLD())
