@@ -62,12 +62,10 @@ end
     @test shares[1][Symbol("---")] + get(shares[1], Symbol("-->"), 0) +
           get(shares[1], Symbol("<--"), 0) ≈ 1
     @test shares == link_stability(learn, data; num_resamples = 50, rng = Xoshiro(3))
-    rows = Set{Int}()
     link_stability(randn(rng, 30, 2); num_resamples = 3, replace = true) do part
-        push!(rows, size(part, 1))
+        @test size(part, 1) == 30
         learn(part)
     end
-    @test rows == Set(30)
     @test isempty(link_stability(learn, randn(rng, 30, 2); num_resamples = 0))
 end
 

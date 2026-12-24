@@ -38,7 +38,8 @@ function find_edges(algorithm::ROLHC, test::CITest, constraints; boundaries = no
     if !(isperm(order) && length(order) == num_variables(test))
         throw(ArgumentError("initial_order must contain every column number exactly once."))
     end
-    order = improve_order(test, order, algorithm.max_iters, algorithm.max_swaps)
+    max_swaps = min(algorithm.max_swaps, length(order))
+    order = improve_order(test, order, algorithm.max_iters, max_swaps)
     position = invperm(order)
 
     # Algorithm 3

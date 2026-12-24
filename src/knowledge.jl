@@ -65,7 +65,7 @@ end
 function Constraints(knowledge::BackgroundKnowledge, names)
     index_of = Dict(name => i for (i, name) in enumerate(names))
     function index(name)
-        key = name isa AbstractString ? Symbol(name) : name
+        key = haskey(index_of, name) || !(name isa AbstractString) ? name : Symbol(name)
         haskey(index_of, key) || throw(ArgumentError(
             "The background knowledge has $(repr(name)), which is not in the data."))
         return index_of[key]

@@ -67,6 +67,8 @@ end
     # the order and the variable itself do not matter
     @test learn_skeleton(test; boundaries = [reverse([x; boundaries[x]]) for x in 1:8]) ==
           learn_skeleton(test; boundaries)
+    @test learn_skeleton(test; boundaries = Vector{Int32}.(boundaries)) ==
+          learn_skeleton(test; boundaries)
     @test_throws "for each of the 8 variables" learn_skeleton(test; boundaries = boundaries[1:7])
     @test_throws "symmetric" learn_skeleton(test; boundaries = [
         [2], Int[], fill(Int[], 6)...])
@@ -91,7 +93,9 @@ end
         end
         @test nv(learn_skeleton(FisherZ(randn(Xoshiro(0), 10, 1)), algorithm)) == 1
     end
-    @test_throws "at least 5 samples" learn_skeleton(FisherZ(randn(Xoshiro(0), 4, 3)))
+    test = FisherZ(randn(Xoshiro(0), 4, 3))
+    @test_throws "at least 5 samples" learn_skeleton(test)
+    @test_throws "at least 5 samples" learn_skeleton(test, ROLHC(initial_order = [1, 2, 3]))
 end
 
 @testset "wrong arguments" begin

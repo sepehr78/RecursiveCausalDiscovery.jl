@@ -22,7 +22,7 @@ function learn_skeleton(test::CITest, algorithm::Algorithm = RSLD();
     constraints = Constraints(knowledge, names(test))
     check_knowledge(algorithm, constraints)
     findings = find_edges(algorithm, test, constraints; kwargs...)
-    return Skeleton(correct_edges!(findings.skeleton, constraints), names(test))
+    return Skeleton(correct_edges!(findings.skeleton, constraints), collect(names(test)))
 end
 
 """
@@ -65,7 +65,7 @@ function learn_cpdag(
     correct_edges!(findings.skeleton, constraints)
     find_set(x, y) = separating_set(findings, x, y)
     cpdag = orient_skeleton(findings.skeleton, find_set, test, constraints; use_score)
-    return CPDAG(cpdag, names(test))
+    return CPDAG(cpdag, collect(names(test)))
 end
 
 function learn_cpdag(::CITest, ::LMARVEL; kwargs...)
@@ -90,7 +90,8 @@ function learn_pag(test::CITest, algorithm::LMARVEL = LMARVEL();
     check_knowledge(algorithm, constraints)
     findings = find_edges(algorithm, test, constraints; kwargs...)
     find_set(x, y) = separating_set(findings, x, y)
-    return orient_with_latents(findings.skeleton, find_set, constraints, names(test))
+    return orient_with_latents(
+        findings.skeleton, find_set, constraints, collect(names(test)))
 end
 
 function learn_pag(::CITest, algorithm::Algorithm; kwargs...)

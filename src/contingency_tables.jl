@@ -12,11 +12,11 @@ function CategoricalData(matrix::AbstractMatrix, names)
     codes = Vector{UInt8}[]
     num_values = Int[]
     for (name, column) in zip(names, eachcol(matrix))
-        any(ismissing, column) && throw(ArgumentError(
-            "Column $(repr(name)) has missing values, which only FisherZ can handle. \
-            Remove these rows."))
+        any(value -> ismissing(value) || isequal(value, NaN), column) &&
+            throw(ArgumentError("Column $(repr(name)) has missing values, \
+                which only FisherZ can handle. Remove these rows."))
         numbers = Dict{eltype(column), Int}()
-        column_codes = [get!(numbers, value, length(numbers)) for value in column]
+        column_codes = [get!(numbers, category(value), length(numbers)) for value in column]
         length(numbers) <= 256 || throw(ArgumentError(
             "Column $(repr(name)) has $(length(numbers)) different values. \
             Categorical data can have at most 256."))
@@ -25,6 +25,9 @@ function CategoricalData(matrix::AbstractMatrix, names)
     end
     return CategoricalData(codes, num_values, ones(Int, size(matrix, 1)))
 end
+
+category(value) = value
+category(value::AbstractFloat) = value + zero(value)  # -0.0 is the same as 0.0
 
 """
 The rows of categorical data, divided by their values of some variables.
@@ -57,8 +60,9 @@ Replace the different `numbers`, which are at most `largest`, by 1, 2, … in th
 which they occur. Return how many there are.
 """
 function renumber!(numbers, largest)
-    return renumber_with!(numbers, largest <= 16 * length(numbers) ? zeros(Int, largest) :
-                                   Dict{Int, Int}())
+    # a vector is faster than a dictionary, but could be too long
+    largest <= 16 * length(numbers) && return renumber_with!(numbers, zeros(Int, largest))
+    return renumber_with!(numbers, Dict{Int, Int}())
 end
 
 function renumber_with!(numbers, new_numbers)

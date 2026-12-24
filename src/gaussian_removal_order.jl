@@ -186,6 +186,7 @@ end
 # The orders are compared with the Markov boundaries of total conditioning, which a swap
 # changes in a simple way.
 function improve_order(test::FisherZ, order, max_iters, max_swaps)
+    check_num_samples(test)
     n = length(order)
     if test.num_samples <= n + 1
         return improve_order(RememberingFisherZ(test), order, max_iters, max_swaps)

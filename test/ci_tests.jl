@@ -151,6 +151,25 @@ end
     @test test isa CustomTest && names(test) == 1:8
 end
 
+"A test with nothing but the two methods that a test needs."
+struct MinimalTest <: CITest
+    names::StepRange{Char, Int}
+end
+Base.names(test::MinimalTest) = test.names
+function RCD.isindependent(::MinimalTest, x::Integer, y::Integer, given::Vector{Int})
+    return isindependent(DSeparation(path_digraph(4)), x, y, given)
+end
+
+@testset "own subtype" begin
+    test = MinimalTest('a':'d')
+    knowledge = BackgroundKnowledge(required = ['a' => 'b'])
+    for algorithm in (RSLD(), RSLW(2), MARVEL(), ROLHC())
+        @test edge_table(learn_cpdag(test, algorithm; knowledge)) ==
+              [(a = v, edge = "-->", b = v + 1) for v in 'a':'c']
+    end
+    @test ne(learn_pag(test)) == 3
+end
+
 @testset "constant columns have no edges" begin
     rng = Xoshiro(6)
     x = randn(rng, 200)
@@ -159,6 +178,16 @@ end
     @test edge_table(learn_cpdag(test)) == [(a = 1, edge = "---", b = 3)]
     test = @test_logs (:warn, r"same value in all rows: 2") ChiSquare(data .> 0)
     @test edge_table(learn_cpdag(test)) == [(a = 1, edge = "---", b = 3)]
+    # these numbers are only different as integers, or not at all
+    data = [2^60 .+ (1:5) [0.0, -0.0, 0.0, 0.0, 0.0] 1:5]
+    test = @test_logs (:warn, r"same value in all rows: 1, 2") FisherZ(data)
+    @test ne(learn_skeleton(test)) == 0
+    @test test.correlations == I
+end
+
+@testset "zero and negative zero are the same category" begin
+    test = @test_logs (:warn, r"same value in all rows: 1") ChiSquare([0.0 0.0; -0.0 1.0])
+    @test ne(learn_skeleton(test)) == 0
 end
 
 @testset "wrong data" begin
@@ -170,4 +199,5 @@ end
     @test_throws "Column 2 has 257 different values" ChiSquare([1:257 1:257][:, [1, 2]] .*
                                                                [0 1])
     @test_throws "Column :a has missing values" GTest((a = [1, missing], b = [1, 2]))
+    @test_throws "Column :a has missing values" GTest((a = [1.0, NaN], b = [1, 2]))
 end

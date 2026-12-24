@@ -144,7 +144,7 @@ function check_boundaries(boundaries, n)
     length(boundaries) == n ||
         throw(ArgumentError(
             "There must be a Markov boundary for each of the $n variables."))
-    sorted = [sort!(unique(without(boundary, x)))
+    sorted = [sort!(unique(collect(Int, without(boundary, x))))
               for (x, boundary) in enumerate(boundaries)]
     if !all(x -> all(y -> y in 1:n && insorted(x, sorted[y]), sorted[x]), 1:n)
         throw(ArgumentError("The Markov boundaries must be symmetric: \

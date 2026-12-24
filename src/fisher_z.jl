@@ -46,23 +46,25 @@ function FisherZ(data; significance_level = 0.01)
     check_level(significance_level)
     matrix, names = matrix_and_names(data)
     check_numbers(matrix, names)
-    isconstant = [allequal(skipmissing(column)) for column in eachcol(matrix)]
+    # adding 0.0 turns -0.0 into 0.0
+    isconstant = [allequal(value + 0.0 for value in skipmissing(column))
+                  for column in eachcol(matrix)]
     warn_about_constant_columns(names[isconstant])
 
     # a constant column has a correlation of 0 with all others
     n = length(names)
     correlations = Matrix{Float64}(I, n, n)
     varying = findall(!, isconstant)
+    columns = matrix[:, varying]
     num_samples = size(matrix, 1)
-    if any(ismissing, matrix)
-        columns = matrix[:, varying]
+    if any(ismissing, columns)
         num_samples = min(num_samples, count_common_rows(columns, names[varying]))
         correlations[varying, varying] = estimate_correlations(columns)
     else
-        correlations[varying, varying] = cor(convert(Matrix{Float64}, matrix[:, varying]))
+        correlations[varying, varying] = cor(convert(Matrix{Float64}, columns))
     end
 
-    critical = fisher_critical.(num_samples, 0:(n - 1), significance_level)
+    critical = fisher_critical.(num_samples, 0:(n - 1), Float64(significance_level))
     return FisherZ(names, correlations, num_samples, critical,
         BoundarySearch(correlations, num_samples))
 end
@@ -86,8 +88,9 @@ end
 
 function warn_about_constant_columns(names)
     isempty(names) && return nothing
+    # link_stability may find the same columns many times
     @warn "No edges can be learned for columns with the same value in all rows: \
-        $(join(names, ", "))"
+        $(join(names, ", "))" maxlog=1 _id=hash(names)
     return nothing
 end
 
@@ -122,8 +125,11 @@ function any_independent(test::FisherZ, variables, given)
     inverse = test.correlations[all_variables, all_variables]
     invert!(inverse) || return @invoke any_independent(test::CITest, variables, given)
     critical = test.critical[length(all_variables) - 1]
-    return any(isweak(inverse, i, j, critical) for i in eachindex(variables)
-    for j in 1:(i - 1))
+    for i in eachindex(variables), j in 1:(i - 1)
+
+        isweak(inverse, i, j, critical) && return true
+    end
+    return false
 end
 
 function find_coparents(test::FisherZ, x, boundary, num_left_out)
@@ -135,8 +141,8 @@ function find_coparents(test::FisherZ, x, boundary, num_left_out)
     critical = test.critical[length(boundary) - num_left_out]
     found = find_coparents!(
         Dict{Int, Vector{Int}}(), inverse, Int[], num_left_out, critical)
-    return Dict(variables[y] => without(boundary, variables[y], variables[left_out]...)
-    for (y, left_out) in found)
+    without_both(y, left_out) = without(boundary, variables[y], variables[left_out]...)
+    return Dict(variables[y] => without_both(y, left_out) for (y, left_out) in found)
 end
 
 function find_separating_set(
