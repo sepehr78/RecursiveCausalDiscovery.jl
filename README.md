@@ -1,3 +1,5 @@
+[![Recursive Causal Discovery](https://rcdpackage.com/assets/banner.svg)](https://rcdpackage.com/)
+
 # RecursiveCausalDiscovery.jl
 A Julia implementation of [Recursive Causal Discovery](https://arxiv.org/abs/2403.09300) algorithms. Recursive Causal Discovery (RCD) is an efficient approach for causal discovery (i.e., learning a causal graph from data).
 
